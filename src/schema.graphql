@@ -1,0 +1,67 @@
+type Collection {
+  id: ID!
+  name: String!
+  slug: String!
+  createdAt: String!
+  documents: [Document!]!
+}
+
+type Document {
+  id: ID!
+  title: String!
+  content: String!
+  tags: [String!]!
+  isArchived: Boolean!
+  createdAt: String!
+  collectionId: ID!
+  collection: Collection!
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  endCursor: String
+}
+
+type DocumentConnection {
+  nodes: [Document!]!
+  pageInfo: PageInfo!
+}
+
+type Query {
+  collections: [Collection!]!
+  collection(id: ID!): Collection
+  documents(
+    collectionId: ID
+    search: String
+    isArchived: Boolean
+    take: Int
+    cursor: String
+  ): DocumentConnection!
+}
+
+input CreateCollectionInput {
+  name: String!
+  slug: String!
+}
+
+input CreateDocumentInput {
+  title: String!
+  content: String!
+  tags: [String!]
+  collectionId: ID!
+}
+
+input UpdateDocumentInput {
+  title: String
+  content: String
+  tags: [String!]
+  isArchived: Boolean
+}
+
+type Mutation {
+  createCollection(input: CreateCollectionInput!): Collection!
+  createDocument(input: CreateDocumentInput!): Document!
+  updateDocument(id: ID!, input: UpdateDocumentInput!): Document!
+  deleteDocument(id: ID!): Boolean!
+  moveDocument(id: ID!, collectionId: ID!): Document!
+}
