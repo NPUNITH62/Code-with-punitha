@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Collection {
+  id        String   @id @default(uuid())
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now())
+
+  documents Document[]
+}
+
+model Document {
+  id           String   @id @default(uuid())
+  title        String
+  content      String
+  tags         String[] @default([])
+  isArchived   Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  collectionId String
+
+  // used for cursor pagination + search, so index them
+  @@index([collectionId])
+  @@index([createdAt])
+}
